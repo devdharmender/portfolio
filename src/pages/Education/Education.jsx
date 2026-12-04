@@ -1,183 +1,42 @@
-import React, { useState } from "react";
-import EducationLoader from "@/components/ui/EducationLoader";
-import {
-  Star,
-  Award,
-  Calendar,
-  BookOpen,
-  GraduationCap,
-  Trophy,
-} from "lucide-react";
-import { motion } from "framer-motion";
+import { Award, GraduationCap } from "lucide-react";
+import { education } from "@/data/portfolio";
+import { Reveal, Section } from "@/components/ui/section";
+import { cn } from "@/lib/utils";
 
-const EducationSection = () => {
-  const [hoveredIndex, setHoveredIndex] = useState(null);
-
-  const educationData = [
-    {
-      degree: "Secondary School Certificate (SSC)",
-      school: "govt boys senior secondary school (Shakurpur)",
-      mascot: "📘",
-      year: "2018-2020",
-      achievements: ["Percentage: 84%", "cirtificate : 2end in 11th"],
-      // skills: ["Mathematics", "Physics", "Chemistry", "Biology"],
-      // description:
-      //   "Focused on core science subjects with emphasis on practical laboratory work and scientific research methodologies.",
-    },
-    {
-      degree: "Graduation (Bachelor's Degree)",
-      school: "Delhi University",
-      mascot: "📗",
-      year: "2020-2023",
-      achievements: ["GPA: 7.4"],
-      // skills: ["Literature", "Social Studies", "Economics", "History"],
-      // description:
-      //   "Developed strong analytical and critical thinking skills through comprehensive study of humanities and social sciences.",
-    },
-    {
-      degree: "Web Development Skills",
-      school: "Indian Institute of computer science (IICS)",
-      mascot: "📗",
-      year: "2021-2023",
-      achievements: ["Score: Excellence","rank-3 in web development competition"],
-      // skills: ["Literature", "Social Studies", "Economics", "History"],
-      // description:
-      //   "Developed strong analytical and critical thinking skills through comprehensive study of humanities and social sciences.",
-    },
-    {
-      degree: "Upgrading Skills (JAVA)",
-      school: "GeeksForGeeks",
-      mascot: "📗",
-      year: "2025",
-      achievements: ["Score: Persuing"],
-      // skills: ["Literature", "Social Studies", "Economics", "History"],
-      // description:
-      //   "Developed strong analytical and critical thinking skills through comprehensive study of humanities and social sciences.",
-    },
-  ];
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-      },
-    },
-  };
-
-  const cardVariants = {
-    hidden: { y: 50, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.6,
-        ease: "easeOut",
-      },
-    },
-  };
-
+export default function Education({ standalone }) {
   return (
-    <section className="min-h-screen relative overflow-hidden py-40 bg-[#04081A]">
-      {/* Grid Background */}
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-grid-white/[0.05] bg-[length:50px_50px]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#04081A] via-transparent to-[#04081A]" />
-        <div className="absolute inset-0 border border-white/[0.05] grid grid-cols-2 md:grid-cols-4" />
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-teal-400 to-blue-500 bg-clip-text text-transparent mb-6">
-            Educational Journey
-          </h2>
-          <p className="text-gray-300 max-w-2xl mx-auto text-lg">
-            Discover how academic excellence shapes innovative thinking and
-            professional growth.
-          </p>
-        </motion.div>
-
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="grid grid-cols-1 md:grid-cols-2 gap-8"
-        >
-          {educationData.map((edu, index) => (
-            <motion.div
-              key={index}
-              variants={cardVariants}
-              className={`relative border rounded-xl p-8 transition-all duration-300 bg-gray-900/50 backdrop-blur-sm ${
-                hoveredIndex === index
-                  ? "border-teal-500 scale-[1.02]"
-                  : "border-blue-400/20"
-              }`}
-              onMouseEnter={() => setHoveredIndex(index)}
-              onMouseLeave={() => setHoveredIndex(null)}
-            >
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl">{edu.mascot}</span>
-                    <h3 className="text-2xl font-bold text-white">
-                      {edu.degree}
-                    </h3>
-                  </div>
-                  <p className="text-lg text-gray-300 flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-teal-500" />
-                    {edu.school}
-                  </p>
-                  <p className="text-gray-400 flex items-center gap-2">
-                    <Calendar className="w-4 h-4" />
-                    {edu.year}
-                  </p>
-                </div>
-
-                {/* <p className="text-gray-300 text-sm italic border-l-2 border-teal-500 pl-3">
-                  {edu.description}
-                </p> */}
-
-                <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-white flex items-center gap-2">
-                    <Trophy className="w-4 h-4 text-yellow-500" />
-                    Key Achievements
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {edu.achievements.map((achievement, i) => (
-                      <div
-                        key={i}
-                        className="px-3 py-1 rounded-full bg-teal-500/10 text-teal-400 flex items-center gap-2 text-sm"
-                      >
-                        <Award className="w-4 h-4" />
-                        <span>{achievement}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* <div className="flex flex-wrap gap-2">
-                  {edu.skills.map((skill, i) => (
-                    <span
-                      key={i}
-                      className="px-2 py-1 text-xs rounded bg-blue-500/10 text-blue-300"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div> */}
+    <Section
+      id="education"
+      standalone={standalone}
+      eyebrow="Education"
+      title="Education & learning"
+      description="Academic background, certifications and the skills I am building now."
+      className={cn(!standalone && "border-y border-line bg-surface/40")}
+    >
+      <div className="grid gap-5 md:grid-cols-2">
+        {education.map((item, i) => (
+          <Reveal key={item.title} delay={(i % 2) * 0.08}>
+            <article className="card card-hover flex h-full flex-col p-6 md:p-7">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent/15 text-accent-text">
+                  <GraduationCap className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <p className="chip rounded-full font-mono text-xs">{item.period}</p>
               </div>
-            </motion.div>
-          ))}
-        </motion.div>
+              <h3 className="mt-5 text-xl font-bold leading-snug">{item.title}</h3>
+              <p className="mt-1 text-muted">{item.school}</p>
+              <ul className="mt-auto space-y-2 pt-5">
+                {item.achievements.map((achievement) => (
+                  <li key={achievement} className="flex items-center gap-2.5 text-sm font-medium">
+                    <Award className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                    {achievement}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </Reveal>
+        ))}
       </div>
-    </section>
+    </Section>
   );
-};
-
-export default EducationSection;
+}

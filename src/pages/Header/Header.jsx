@@ -1,115 +1,107 @@
-import React, { useState, useEffect } from "react";
-import {
-  FaHome,
-  FaLaptopCode,
-  FaUser,
-  FaBriefcase,
-  FaGraduationCap,
-  FaCode,
-  FaEnvelope,
-  FaBars,
-} from "react-icons/fa";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { motion, useScroll } from "framer-motion";
+import { Menu, Moon, Sun, X } from "lucide-react";
+import { navLinks, profile } from "@/data/portfolio";
+import { useTheme } from "@/hooks/useTheme";
+import { cn } from "@/lib/utils";
+
+const linkClass = ({ isActive }) =>
+  cn(
+    "rounded-lg px-3 py-2 text-sm font-medium transition",
+    isActive ? "bg-surface-2 text-fg" : "text-muted hover:text-fg"
+  );
 
 export default function Header() {
-  const location = useLocation();
-  const [activeLink, setActiveLink] = useState(() => {
-    const path = location.pathname.substring(1) || "home";
-    return path;
-  });
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const { pathname } = useLocation();
+  const { theme, toggleTheme } = useTheme();
+  const { scrollYProgress } = useScroll();
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const navLinks = [
-    { id: "home", icon: FaHome, text: "Home", path: "/" },
-    { id: "skills", icon: FaCode, text: "Skills", path: "/skills" },
-    {
-      id: "experience",
-      icon: FaBriefcase,
-      text: "Experience",
-      path: "/experience",
-    },
-    {
-      id: "education",
-      icon: FaGraduationCap,
-      text: "Education",
-      path: "/education",
-    },
-    { id: "projects", icon: FaLaptopCode, text: "Projects", path: "/projects" },
-    { id: "contact", icon: FaEnvelope, text: "Contact", path: "/contact" },
-  ];
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 bg-gray-900/95 backdrop-blur-md md:bg-transparent md:backdrop-blur-none">
-      <div className="md:fixed md:top-4 md:left-1/2 md:transform md:-translate-x-1/2 w-full md:w-auto">
-        <div className="p-[2px] md:rounded-full bg-gradient-to-r from-emerald-400 via-cyan-500 to-indigo-500 animate-gradient-x">
-          <nav className="bg-gray-900/90 backdrop-blur-md md:rounded-full px-4 md:px-6 py-2.5">
-            {/* Mobile Menu Button */}
-            <div className="flex justify-between items-center md:hidden px-2">
-              <Link to="/" className="text-white font-bold">Portfolio</Link>
-              <button 
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="text-white p-2"
-              >
-                <FaBars />
-              </button>
-            </div>
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300",
+        open ? "border-line bg-bg" : scrolled ? "border-line bg-bg/85 backdrop-blur-lg" : "border-transparent"
+      )}
+    >
+      <div className="container-page flex h-[4.5rem] items-center justify-between gap-4">
+        <Link to="/" className="flex items-center gap-3 rounded-lg">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-sm font-extrabold text-white">
+            {profile.initials}
+          </span>
+          <span className="leading-tight">
+            <span className="block text-sm font-bold">{profile.name}</span>
+            <span className="block text-xs text-muted">{profile.role}</span>
+          </span>
+        </Link>
 
-            {/* Navigation Links */}
-            <div className={`${isMenuOpen ? 'block' : 'hidden'} md:block`}>
-              <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-1 lg:gap-2 py-4 md:py-0">
-                {navLinks.map(({ id, icon: Icon, text, path }) => (
-                  <Link
-                    key={id}
-                    to={path}
-                    onClick={() => {
-                      setActiveLink(id);
-                      setIsMenuOpen(false);
-                    }}
-                    className={`px-3 py-2 md:py-1.5 rounded-lg md:rounded-full text-sm font-medium
-                      transition-all duration-300 flex items-center gap-2
-                      hover:bg-white/10 
-                      ${
-                        activeLink === id
-                          ? "bg-white/15 text-white"
-                          : "text-gray-300 hover:text-white"
-                      }
-                    `}
-                  >
-                    <Icon
-                      className={`text-base ${
-                        activeLink === id ? "scale-110" : ""
-                      }`}
-                    />
-                    <span className="inline">{text}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </nav>
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {navLinks.map((link) => (
+            <NavLink key={link.path} to={link.path} end className={linkClass}>
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="icon-btn"
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          >
+            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            className="icon-btn lg:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
 
-      <style>{`
-        @keyframes gradient-x {
-          0%, 100% {
-            background-position: 0% 50%;
-          }
-          50% {
-            background-position: 100% 50%;
-          }
-        }
-        .animate-gradient-x {
-          animation: gradient-x 3s linear infinite;
-          background-size: 200% 200%;
-        }
-      `}</style>
+      {open && (
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile"
+          className="container-page flex max-h-[calc(100vh-4.5rem)] flex-col gap-1 overflow-y-auto pb-5 animate-in fade-in slide-in-from-top-2 lg:hidden"
+        >
+          {navLinks.map((link) => (
+            <NavLink key={link.path} to={link.path} end className={linkClass} onClick={() => setOpen(false)}>
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+
+      <motion.div
+        aria-hidden="true"
+        className="absolute bottom-0 left-0 h-0.5 w-full origin-left bg-accent-text"
+        style={{ scaleX: scrollYProgress }}
+      />
     </header>
   );
 }

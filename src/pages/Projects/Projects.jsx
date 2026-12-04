@@ -1,294 +1,83 @@
-import { ReactLenis } from "lenis/react";
-import { useTransform, motion, useScroll } from "framer-motion";
-import { useRef, useEffect } from "react";
-import PropTypes from "prop-types";
+import { ArrowUpRight } from "lucide-react";
+import { profile, projects } from "@/data/portfolio";
+import { Reveal, Section } from "@/components/ui/section";
 
-const projects = [
-  {
-    title: "Rashtriya Kishor Swasthya Karyakram (RKSK)",
-    description:
-      "Developed and managed digital modules to monitor adolescent health (10–19 years), covering nutrition, mental health, and reproductive awareness. Integrated APIs for seamless data exchange across health centers and schools, improving reporting accuracy by 15%, and implemented role-based access for secure and efficient data management.",
-    src: "rock.jpg",
-    link: "https://i.postimg.cc/Qd4BKYJ2/project_gallery.png",
-    color: "#5196fd",
-    githubLink: "#",
-    liveLink: "https://rksk.in/",
-  },
-  {
-    title: "Tech Acceleration Platform for Rural Innovation (TAP-RISE)",
-    description:
-      "Tech Acceleration Platform for Rural Innovation (TAP-RISE): Built a digital platform connecting rural innovators, mentors, and agencies, integrating tracking, analytics, and API-based collaboration to empower 100+ grassroots enterprises and accelerate sustainable rural development.",
-    src: "tree.jpg",
-    link: "https://i.postimg.cc/Prfrbzx7/tap-rise.png",
-    color: "#8f89ff",
-    githubLink: "#",
-    liveLink: "https://tap-rise.in/",
-  },
-  {
-    title: "Lappy Maker Mac Experts",
-    description:
-      "Developed and managed a web platform where customers can view their service requirements, submit service requests, and contact support directly. Built features for daily page creation, application tracking, and customer relationship management (CRM). Designed user-friendly front-end interfaces while optimizing back-end performance and databases for secure, efficient handling of customer data.",
-    src: "water.jpg",
-    link: "https://i.postimg.cc/Cx3g2jhK/lappymaker.png",
-    color: "#fff",
-    githubLink: "#",
-    liveLink: "https://www.lappymaker.com/",
-  },
-  {
-    title: "Diagnosis CRM (Lappy Maker)",
-    description:
-      "Developed and managed web applications for customer support and laptop service management. Built features for customer query handling, laptop submission, and status tracking. Implemented automated email notifications, customer portal, and billing management. Optimized server-side performance and relational databases (MySQL) for secure, efficient data handling, while designing front-end modules for user-friendly interfaces.",
-    src: "house.jpg",
-    link: "https://i.postimg.cc/GtnFHgxP/diagnosis_crm.jpg",
-    color: "#ed649e",
-    githubLink: "#",
-    liveLink: "https://www.lappymaker.co/diagonis/",
-  },
-];
-
-export default function Projects() {
-  const container = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: container,
-    offset: ["start start", "end end"],
-  });
-
-  useEffect(() => {
-    // Add specific styles for 1366x768 resolution
-    const style = document.createElement("style");
-    style.textContent = `
-      @media screen and (width: 1366px) and (height: 768px),
-             screen and (width: 1367px) and (height: 768px),
-             screen and (width: 1368px) and (height: 769px) {
-        .project-card {
-          scale: 0.85;
-          margin-top: -5vh;
-        }
-        .project-container {
-          height: 90vh;
-        }
-      }
-    `;
-    document.head.appendChild(style);
-
-    // Resolution check function
-    const checkResolution = () => {
-      const isTargetResolution =
-        window.innerWidth >= 1360 &&
-        window.innerWidth <= 1370 &&
-        window.innerHeight >= 760 &&
-        window.innerHeight <= 775;
-
-      if (isTargetResolution) {
-        document.documentElement.style.setProperty("--project-scale", "0.85");
-        document.documentElement.style.setProperty("--project-margin", "-5vh");
-      } else {
-        document.documentElement.style.setProperty("--project-scale", "1");
-        document.documentElement.style.setProperty("--project-margin", "0");
-      }
-    };
-
-    checkResolution();
-    window.addEventListener("resize", checkResolution);
-
-    return () => {
-      document.head.removeChild(style);
-      window.removeEventListener("resize", checkResolution);
-    };
-  }, []);
+function ProjectCard({ project }) {
+  const host = new URL(project.url).hostname.replace(/^www\./, "");
 
   return (
-    <ReactLenis root>
-      <main className="bg-black" ref={container}>
-        <section className="text-white w-full bg-slate-950">
-          {projects.map((project, i) => {
-            const targetScale = 1 - (projects.length - i) * 0.05;
-            return (
-              <Card
-                key={`p_${i}`}
-                i={i}
-                url={project.link}
-                title={project.title}
-                color={project.color}
-                description={project.description}
-                progress={scrollYProgress}
-                range={[i * 0.25, 1]}
-                targetScale={targetScale}
-                githubLink={project.githubLink}
-                liveLink={project.liveLink}
-              />
-            );
-          })}
-        </section>
-      </main>
-    </ReactLenis>
-  );
-}
-
-function Card({
-  i,
-  title,
-  description,
-  url,
-  color,
-  progress,
-  range,
-  targetScale,
-  githubLink,
-  liveLink,
-}) {
-  const container = useRef(null);
-  const scale = useTransform(progress, range, [1, targetScale]);
-
-  return (
-    <div
-      ref={container}
-      className="h-screen flex items-center justify-center sticky top-0 project-container"
-    >
-      <motion.div
-        style={{
-          scale,
-          top: `calc(-5vh + ${i * 25}px)`,
-          transform: `scale(var(--project-scale, 1))`,
-          marginTop: "var(--project-margin, 0)",
-        }}
-        className="relative -top-[25%] h-auto w-[90%] md:w-[85%] lg:w-[75%] xl:w-[65%] origin-top project-card"
-        whileHover={{
-          y: -8,
-          transition: { duration: 0.3 },
-        }}
-      >
-        {/* Modern split card design */}
-        <div className="w-full flex flex-col md:flex-row bg-zinc-900 rounded-2xl overflow-hidden shadow-xl">
-          {/* Image section - full width on mobile, 55% on desktop */}
-          <div className="w-full md:w-[55%] h-[250px] md:h-[400px] lg:h-[450px] relative overflow-hidden">
-            <motion.img
-              src={url}
-              alt={title}
-              className="w-full h-full object-cover"
-              initial={{ scale: 1 }}
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.4 }}
-            />
-
-            {/* Colored overlay on hover */}
-            <motion.div
-              className="absolute inset-0"
-              style={{ backgroundColor: color, mixBlendMode: "overlay" }}
-              initial={{ opacity: 0 }}
-              whileHover={{ opacity: 0.3 }}
-              transition={{ duration: 0.3 }}
-            />
-
-            {/* Project number */}
-            <div className="absolute top-4 left-4 md:top-6 md:left-6 bg-black/50 backdrop-blur-md text-white px-3 py-1 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-medium">
-              Project {i + 1}
-            </div>
-          </div>
-
-          {/* Content section - full width on mobile, 45% on desktop */}
-          <div className="w-full md:w-[45%] p-6 md:p-8 lg:p-10 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-3 mb-4 md:mb-6">
-                <div
-                  className="w-2 h-2 md:w-3 md:h-3 rounded-full"
-                  style={{ backgroundColor: color }}
-                />
-                <div className="h-[1px] w-12 md:w-20 bg-gray-600" />
-              </div>
-
-              <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-white mb-2 md:mb-4">
-                {title}
-              </h2>
-              <p className="text-sm md:text-base text-gray-400 leading-relaxed line-clamp-3 md:line-clamp-none max-w-md">
-                {description}
-              </p>
-            </div>
-
-            <div className="mt-4 md:mt-auto pt-4">
-              <div className="w-full h-[1px] bg-gray-800 mb-4 md:mb-6" />
-
-              <div className="flex items-center gap-4">
-                {/* GitHub Link */}
-                <motion.a
-                  href={githubLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center gap-2"
-                  whileHover={{ y: -3 }}
-                  transition={{ type: "spring", stiffness: 400 }}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke={color}
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-                  </svg>
-                  <span
-                    className="text-xs md:text-sm font-medium"
-                    style={{ color }}
-                  >
-                    Code
-                  </span>
-                </motion.a>
-
-                {/* Live Link */}
-                <motion.a
-                  href={liveLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center gap-2"
-                  whileHover={{ y: -3 }}
-                  transition={{ type: "spring", stiffness: 400 }}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke={color}
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                  </svg>
-                  <span
-                    className="text-xs md:text-sm font-medium"
-                    style={{ color }}
-                  >
-                    Live
-                  </span>
-                </motion.a>
-              </div>
-            </div>
-          </div>
+    <article className="card card-hover group flex h-full flex-col overflow-hidden">
+      <div className="border-b border-line bg-surface-2">
+        <div className="flex items-center gap-1.5 px-4 py-2.5" aria-hidden="true">
+          <span className="h-2.5 w-2.5 rounded-full bg-muted/40" />
+          <span className="h-2.5 w-2.5 rounded-full bg-muted/40" />
+          <span className="h-2.5 w-2.5 rounded-full bg-muted/40" />
+          <span className="ml-3 truncate font-mono text-xs text-muted">{host}</span>
         </div>
-      </motion.div>
-    </div>
+        <div className="aspect-[16/9] overflow-hidden">
+          <img
+            src={project.image}
+            alt={`Screenshot of ${project.title}`}
+            loading="lazy"
+            className="h-full w-full object-cover object-left-top transition duration-500 group-hover:scale-[1.04]"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col p-6 md:p-7">
+        <p className="font-mono text-xs uppercase tracking-wider text-accent-text">{project.category}</p>
+        <h3 className="mt-2 text-xl font-bold leading-snug">{project.title}</h3>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{project.description}</p>
+        <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm text-muted marker:text-accent-text">
+          {project.highlights.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+        <div className="mt-auto pt-6">
+          <ul className="flex flex-wrap gap-2">
+            {project.tags.map((tag) => (
+              <li key={tag} className="chip text-xs">{tag}</li>
+            ))}
+          </ul>
+          <a
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline"
+          >
+            Visit live site
+            <span className="sr-only">: {project.title} (opens in a new tab)</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </article>
   );
 }
 
-// Add PropTypes validation
-Card.propTypes = {
-  i: PropTypes.number.isRequired,
-  title: PropTypes.string.isRequired,
-  description: PropTypes.string.isRequired,
-  url: PropTypes.string.isRequired,
-  color: PropTypes.string.isRequired,
-  progress: PropTypes.object.isRequired,
-  range: PropTypes.array.isRequired,
-  targetScale: PropTypes.number.isRequired,
-  githubLink: PropTypes.string.isRequired,
-  liveLink: PropTypes.string.isRequired,
-};
+export default function Projects({ standalone }) {
+  return (
+    <Section
+      id="projects"
+      standalone={standalone}
+      eyebrow="Projects"
+      title="Selected work"
+      description="Platforms and CRMs I have helped build for public health, rural innovation and customer service."
+    >
+      <div className="grid gap-6 md:grid-cols-2">
+        {projects.map((project, i) => (
+          <Reveal key={project.title} delay={(i % 2) * 0.1}>
+            <ProjectCard project={project} />
+          </Reveal>
+        ))}
+      </div>
+      <p className="mt-10 text-center text-muted">
+        More code on{" "}
+        <a href={profile.github} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-text hover:underline">
+          GitHub
+        </a>
+        .
+      </p>
+    </Section>
+  );
+}

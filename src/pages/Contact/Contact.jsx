@@ -1,238 +1,147 @@
-import React, { useState } from "react";
-import { Send, Phone, MapPin, Mail } from "lucide-react";
+import { useState } from "react";
+import { Loader2, Mail, MapPin, Send } from "lucide-react";
+import { FaGithub, FaLinkedinIn } from "react-icons/fa";
+import { profile } from "@/data/portfolio";
+import { Reveal, Section } from "@/components/ui/section";
 
-export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
+// Web3Forms access keys are designed to be used in client-side code.
+const ACCESS_KEY = "a02735cd-763f-4c2f-a3ef-00293ac102dd";
 
+const emptyForm = { name: "", email: "", subject: "", message: "" };
+
+const contactItems = [
+  { icon: Mail, label: "Email", value: profile.email, href: `mailto:${profile.email}` },
+  { icon: FaLinkedinIn, label: "LinkedIn", value: "developerdharmender", href: profile.linkedin },
+  { icon: FaGithub, label: "GitHub", value: "devdharmender", href: profile.github },
+  { icon: MapPin, label: "Location", value: profile.location },
+];
+
+function validate(data) {
+  const errors = {};
+  if (!data.name.trim()) errors.name = "Please enter your name.";
+  if (!data.email.trim()) errors.email = "Please enter your email.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) errors.email = "Please enter a valid email address.";
+  if (!data.subject.trim()) errors.subject = "Please enter a subject.";
+  if (!data.message.trim()) errors.message = "Please enter a message.";
+  return errors;
+}
+
+function Field({ id, label, error, multiline, ...props }) {
+  const Control = multiline ? "textarea" : "input";
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold">{label}</label>
+      <Control
+        id={id}
+        name={id}
+        className={multiline ? "field resize-y" : "field"}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        {...props}
+      />
+      {error && <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">{error}</p>}
+    </div>
+  );
+}
+
+export default function Contact({ standalone }) {
+  const [data, setData] = useState(emptyForm);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState(null);
+  const [status, setStatus] = useState({ type: "idle", message: "" });
+  const sending = status.type === "sending";
 
-  const validateForm = () => {
-    let tempErrors = {};
-    let isValid = true;
-
-    if (!formData.name.trim()) {
-      tempErrors.name = "Name is required";
-      isValid = false;
-    }
-
-    if (!formData.email.trim()) {
-      tempErrors.email = "Email is required";
-      isValid = false;
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      tempErrors.email = "Email is invalid";
-      isValid = false;
-    }
-
-    if (!formData.subject.trim()) {
-      tempErrors.subject = "Subject is required";
-      isValid = false;
-    }
-
-    if (!formData.message.trim()) {
-      tempErrors.message = "Message is required";
-      isValid = false;
-    }
-
-    setErrors(tempErrors);
-    return isValid;
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setData((d) => ({ ...d, [name]: value }));
+    setErrors((errs) => ({ ...errs, [name]: undefined }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const formElement = e.currentTarget;
+    const found = validate(data);
+    setErrors(found);
 
-    if (!validateForm()) {
-      setStatus("Please fill in all required fields correctly.");
+    const firstInvalid = Object.keys(found)[0];
+    if (firstInvalid) {
+      setStatus({ type: "idle", message: "" });
+      formElement.elements[firstInvalid].focus();
       return;
     }
 
-    // Create a new FormData object to send to Web3Forms API
-    const form = new FormData();
-form.append("access_key", "a02735cd-763f-4c2f-a3ef-00293ac102dd"); // <-- fix here
-form.append("name", formData.name);
-form.append("email", formData.email);
-form.append("subject", formData.subject || "New Contact Form Submission");
-form.append("message", formData.message);
-
+    const body = new FormData(formElement); // includes the honeypot field
+    body.append("access_key", ACCESS_KEY);
+    setStatus({ type: "sending", message: "" });
 
     try {
-      // Send form data to Web3Forms API
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        body: form,
-      });
-
+      const response = await fetch("https://api.web3forms.com/submit", { method: "POST", body });
       const result = await response.json();
-
-      if (response.ok) {
-        setStatus("Message sent successfully!");
-        setFormData({
-          name: "",
-          email: "",
-          subject: "",
-          message: "",
-        });
-        setErrors({});
-      } else {
-        setStatus(result.message || "There was an error sending your message.");
-      }
+      if (!response.ok || !result.success) throw new Error(result.message);
+      setData(emptyForm);
+      setStatus({ type: "success", message: "Thanks! Your message has been sent." });
     } catch (error) {
-      setStatus("An error occurred. Please try again.");
-      console.error("Error:", error);
+      console.error("Contact form error:", error);
+      setStatus({ type: "error", message: `Your message could not be sent. Please email ${profile.email} instead.` });
     }
   };
 
   return (
-    <main
-      className="pt-20 lg:pt-[0rem] bg-[#04081A]
- text-white min-h-screen"
+    <Section
+      id="contact"
+      standalone={standalone}
+      eyebrow="Contact"
+      title="Let’s work together"
+      description="Have a project, a role or a question? Send me a message."
     >
-      <section className="hero min-h-screen flex items-center relative px-4 sm:px-6 lg:px-8">
-        <div className="container mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Contact Info */}
-            <div className="space-y-8">
-              <div>
-                <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-                  Get in Touch
-                </h2>
-                <p className="text-gray-300 text-lg">
-                  Have a question or want to work together? Drop us a message!
-                </p>
-              </div>
+      <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+        <Reveal className="min-w-0">
+          <ul className="space-y-4">
+            {contactItems.map(({ icon: Icon, label, value, href }) => {
+              const Box = href ? "a" : "div";
+              const linkProps = href ? { href, target: href.startsWith("http") ? "_blank" : undefined, rel: "noopener noreferrer" } : {};
+              return (
+                <li key={label}>
+                  <Box {...linkProps} className={`card flex items-center gap-4 p-4 ${href ? "card-hover" : ""}`}>
+                    <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-text">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs font-medium uppercase tracking-wider text-muted">{label}</span>
+                      <span className="block break-words text-sm font-semibold">{value}</span>
+                    </span>
+                  </Box>
+                </li>
+              );
+            })}
+          </ul>
+        </Reveal>
 
-              <div className="space-y-6">
-                <div className="flex items-center space-x-4">
-                  <div className="bg-purple-500/10 p-3 rounded-lg">
-                    <Mail className="w-6 h-6 text-purple-400" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold">Email</h3>
-                    <p className="text-gray-400"><a href="mailto:dharmender.kumar89830@gmail.com">dharmender.kumar89830@gmail.com</a></p>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-4">
-                  <div className="bg-pink-500/10 p-3 rounded-lg">
-                    <MapPin className="w-6 h-6 text-pink-400" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold">Location</h3>
-                    <p className="text-gray-400">Pitampura, Delhi 110034</p>
-                  </div>
-                </div>
-              </div>
+        <Reveal delay={0.1} className="min-w-0">
+          <form onSubmit={handleSubmit} noValidate className="card space-y-5 p-6 md:p-8">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field id="name" label="Name" placeholder="Your name" autoComplete="name" value={data.name} onChange={handleChange} error={errors.name} />
+              <Field id="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" value={data.email} onChange={handleChange} error={errors.email} />
             </div>
+            <Field id="subject" label="Subject" placeholder="What is this about?" value={data.subject} onChange={handleChange} error={errors.subject} />
+            <Field id="message" label="Message" multiline rows={5} placeholder="Tell me a little about it" value={data.message} onChange={handleChange} error={errors.message} />
 
-            {/* Contact Form */}
-            <div className="backdrop-blur-lg bg-white/5 p-8 rounded-2xl shadow-xl">
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 gap-6">
-                  <div>
-                    <input
-                      type="text"
-                      placeholder="Your Name"
-                      className={`w-full px-4 py-3 rounded-lg bg-white/5 border ${
-                        errors.name ? "border-red-500" : "border-gray-700"
-                      } focus:border-blue-500 focus:outline-none transition-colors`}
-                      value={formData.name}
-                      onChange={(e) =>
-                        setFormData({ ...formData, name: e.target.value })
-                      }
-                    />
-                    {errors.name && (
-                      <p className="text-red-500 text-sm mt-1">{errors.name}</p>
-                    )}
-                  </div>
+            {/* Honeypot: bots tick it, people never see it. */}
+            <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
 
-                  <div>
-                    <input
-                      type="email"
-                      placeholder="Your Email"
-                      className={`w-full px-4 py-3 rounded-lg bg-white/5 border ${
-                        errors.email ? "border-red-500" : "border-gray-700"
-                      } focus:border-blue-500 focus:outline-none transition-colors`}
-                      value={formData.email}
-                      onChange={(e) =>
-                        setFormData({ ...formData, email: e.target.value })
-                      }
-                    />
-                    {errors.email && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <input
-                      type="text"
-                      placeholder="Subject"
-                      className={`w-full px-4 py-3 rounded-lg bg-white/5 border ${
-                        errors.subject ? "border-red-500" : "border-gray-700"
-                      } focus:border-blue-500 focus:outline-none transition-colors`}
-                      value={formData.subject}
-                      onChange={(e) =>
-                        setFormData({ ...formData, subject: e.target.value })
-                      }
-                    />
-                    {errors.subject && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.subject}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <textarea
-                      placeholder="Your Message"
-                      rows="4"
-                      className={`w-full px-4 py-3 rounded-lg bg-white/5 border ${
-                        errors.message ? "border-red-500" : "border-gray-700"
-                      } focus:border-blue-500 focus:outline-none transition-colors resize-none`}
-                      value={formData.message}
-                      onChange={(e) =>
-                        setFormData({ ...formData, message: e.target.value })
-                      }
-                    ></textarea>
-                    {errors.message && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 px-6 rounded-lg font-semibold flex items-center justify-center space-x-2 hover:opacity-90 transition-opacity"
-                >
-                  <span>Send Message</span>
-                  <Send className="w-4 h-4" />
-                </button>
-              </form>
-
-              {/* Status Message */}
-              {status && (
-                <div
-                  className={`mt-4 text-center ${
-                    status.includes("success")
-                      ? "text-green-400"
-                      : "text-red-400"
-                  }`}
-                >
-                  <p>{status}</p>
-                </div>
+            <button type="submit" disabled={sending} className="btn-primary w-full">
+              {sending ? (
+                <>Sending… <Loader2 className="h-4 w-4 animate-spin" /></>
+              ) : (
+                <>Send message <Send className="h-4 w-4" /></>
               )}
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+            </button>
+
+            <p role="status" className={`text-center text-sm font-medium ${status.type === "error" ? "text-danger" : "text-success"}`}>
+              {status.message}
+            </p>
+          </form>
+        </Reveal>
+      </div>
+    </Section>
   );
 }
