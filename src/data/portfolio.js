@@ -1,15 +1,16 @@
 // All site content lives here. Edit this file to update the portfolio.
 import {
-  FaApple, FaBootstrap, FaCss3Alt, FaGitAlt, FaGithub, FaGitlab, FaHtml5, FaJava,
-  FaLaravel, FaLinkedinIn, FaNpm, FaPhp,
+  FaApple, FaAws, FaBootstrap, FaBriefcase, FaCode, FaCss3Alt, FaDocker, FaEnvelope, FaGitAlt,
+  FaGithub, FaGitlab, FaGraduationCap, FaHome, FaHtml5, FaJava, FaLaptopCode, FaLaravel,
+  FaLinkedinIn, FaLinux, FaNpm, FaPhp,
 } from "react-icons/fa";
 import {
   SiC, SiCodeigniter, SiComposer, SiCplusplus, SiJavascript, SiJquery, SiMysql,
   SiPostman, SiSocketdotio, SiTailwindcss, SiVercel, SiVite,
 } from "react-icons/si";
 import {
-  TbApi, TbBrandVscode, TbCalendarEvent, TbDatabase, TbLock, TbMail, TbRefresh,
-  TbShieldCheck, TbStack2,
+  TbApi, TbBinaryTree, TbBook, TbBrandVscode, TbCalendarEvent, TbDatabase, TbDeviceDesktop,
+  TbLock, TbMail, TbRefresh, TbServer, TbShieldCheck, TbStack2, TbTool,
 } from "react-icons/tb";
 
 import rkskShot from "@/assets/images/projects/rksk.jpg";
@@ -40,15 +41,36 @@ export const socials = [
 ];
 
 export const navLinks = [
-  { label: "Home", path: "/" },
-  { label: "Skills", path: "/skills" },
-  { label: "Experience", path: "/experience" },
-  { label: "Projects", path: "/projects" },
-  { label: "Education", path: "/education" },
-  { label: "Contact", path: "/contact" },
+  { label: "Home", path: "/", icon: FaHome },
+  { label: "Skills", path: "/skills", icon: FaCode },
+  { label: "Experience", path: "/experience", icon: FaBriefcase },
+  { label: "Education", path: "/education", icon: FaGraduationCap },
+  { label: "Projects", path: "/projects", icon: FaLaptopCode },
+  { label: "Contact", path: "/contact", icon: FaEnvelope },
 ];
 
 export const projects = [
+  {
+    title: "Hurema",
+    category: "HR & payroll",
+    company: "AKC WebTech Pvt. Ltd.",
+    description:
+      "An HR and payroll management system built with Laravel, covering payroll processing, attendance and leave.",
+    highlights: [
+      "Payroll runs processed through background workers",
+      "Payslip and report exports",
+      "Attendance and leave management",
+    ],
+    tags: ["Laravel", "Queued Jobs", "WebSockets"],
+  },
+  {
+    title: "RetaSpect",
+    category: "Retail management",
+    company: "AKC WebTech Pvt. Ltd.",
+    description: "A secure pan-India retail system for managing retail operations.",
+    highlights: ["Multi-level authenticated access", "Built for retail management across India"],
+    tags: ["Authentication", "Access control", "Retail"],
+  },
   {
     title: "Rashtriya Kishor Swasthya Karyakram (RKSK)",
     category: "Public health",
@@ -132,68 +154,78 @@ export const services = [
   },
 ];
 
+// `color` is the brand colour used on the tiles and the rotating globe.
 export const skillGroups = [
-  {
-    title: "Backend",
-    summary: "Where I spend most of my time.",
-    wide: true,
-    skills: [
-      { name: "PHP", icon: FaPhp },
-      { name: "Laravel 12", icon: FaLaravel },
-      { name: "CodeIgniter", icon: SiCodeigniter },
-      { name: "REST APIs", icon: TbApi },
-      { name: "API Authentication", icon: TbLock },
-      { name: "API Validation", icon: TbShieldCheck },
-      { name: "Events", icon: TbCalendarEvent },
-      { name: "Queued Jobs", icon: TbRefresh },
-      { name: "Laravel Mail", icon: TbMail },
-    ],
-  },
   {
     title: "Frontend",
     summary: "Responsive, user-friendly interfaces.",
+    icon: TbDeviceDesktop,
     skills: [
-      { name: "HTML5", icon: FaHtml5 },
-      { name: "CSS3", icon: FaCss3Alt },
-      { name: "JavaScript", icon: SiJavascript },
-      { name: "jQuery", icon: SiJquery },
-      { name: "AJAX", icon: TbRefresh },
-      { name: "Tailwind CSS", icon: SiTailwindcss },
-      { name: "Bootstrap", icon: FaBootstrap },
+      { name: "HTML5", icon: FaHtml5, color: "#e34f26" },
+      { name: "CSS3", icon: FaCss3Alt, color: "#2f8fe0" },
+      { name: "JavaScript", icon: SiJavascript, color: "#f0db4f" },
+      { name: "jQuery", icon: SiJquery, color: "#2b95d6" },
+      { name: "AJAX", icon: TbRefresh, color: "#38bdf8" },
+      { name: "Tailwind CSS", icon: SiTailwindcss, color: "#38bdf8" },
+      { name: "Bootstrap", icon: FaBootstrap, color: "#9461fb" },
+    ],
+  },
+  {
+    title: "Backend",
+    summary: "Where I spend most of my time.",
+    icon: TbServer,
+    skills: [
+      { name: "PHP", icon: FaPhp, color: "#8892bf" },
+      { name: "Laravel 12", icon: FaLaravel, color: "#ff2d20" },
+      { name: "CodeIgniter", icon: SiCodeigniter, color: "#ee4623" },
+      { name: "REST APIs", icon: TbApi, color: "#34d399" },
+      { name: "API Authentication", icon: TbLock, color: "#fbbf24" },
+      { name: "API Validation", icon: TbShieldCheck, color: "#34d399" },
+      { name: "Events", icon: TbCalendarEvent, color: "#f472b6" },
+      { name: "Queued Jobs", icon: TbRefresh, color: "#a78bfa" },
+      { name: "Laravel Mail", icon: TbMail, color: "#fb7185" },
     ],
   },
   {
     title: "Database",
-    summary: "Relational modelling and tuning.",
+    summary: "Relational modelling and query tuning.",
+    icon: TbDatabase,
     skills: [
-      { name: "MySQL", icon: SiMysql },
-      { name: "SQL", icon: TbDatabase },
+      { name: "MySQL", icon: SiMysql, color: "#4ea3c9" },
+      { name: "SQL", icon: TbDatabase, color: "#f59e0b" },
     ],
   },
   {
     title: "Tools & workflow",
     summary: "Version control, testing and delivery.",
+    icon: TbTool,
     skills: [
-      { name: "Git", icon: FaGitAlt },
-      { name: "GitHub", icon: FaGithub },
-      { name: "GitLab", icon: FaGitlab },
-      { name: "Postman", icon: SiPostman },
-      { name: "Composer", icon: SiComposer },
-      { name: "NPM", icon: FaNpm },
-      { name: "Vite", icon: SiVite },
-      { name: "Vercel", icon: SiVercel },
-      { name: "VS Code", icon: TbBrandVscode },
-      { name: "macOS", icon: FaApple },
+      { name: "Git", icon: FaGitAlt, color: "#f05032" },
+      { name: "GitHub", icon: FaGithub, color: "#e5e7eb" },
+      { name: "GitLab", icon: FaGitlab, color: "#fc6d26" },
+      { name: "Postman", icon: SiPostman, color: "#ff6c37" },
+      { name: "Composer", icon: SiComposer, color: "#c8a27a" },
+      { name: "NPM", icon: FaNpm, color: "#e0484a" },
+      { name: "Vite", icon: SiVite, color: "#8b8dff" },
+      { name: "Vercel", icon: SiVercel, color: "#e5e7eb" },
+      { name: "VS Code", icon: TbBrandVscode, color: "#2f9ce8" },
+      { name: "macOS", icon: FaApple, color: "#e5e7eb" },
     ],
   },
   {
     title: "Currently learning",
-    summary: "Java with GeeksforGeeks, and more.",
+    summary: "What I am building my skills in right now.",
+    icon: TbBook,
+    wide: true,
     skills: [
-      { name: "Java", icon: FaJava },
-      { name: "C++", icon: SiCplusplus },
-      { name: "C", icon: SiC },
-      { name: "WebSockets", icon: SiSocketdotio },
+      { name: "Docker", icon: FaDocker, color: "#2496ed" },
+      { name: "Java", icon: FaJava, color: "#f89820" },
+      { name: "C++", icon: SiCplusplus, color: "#659ad2" },
+      { name: "DSA", icon: TbBinaryTree, color: "#34d399" },
+      { name: "Linux", icon: FaLinux, color: "#fcc624" },
+      { name: "AWS", icon: FaAws, color: "#ff9900" },
+      { name: "C", icon: SiC, color: "#a8b9cc" },
+      { name: "WebSockets", icon: SiSocketdotio, color: "#e5e7eb" },
     ],
   },
 ];
@@ -205,10 +237,10 @@ export const experiences = [
     period: "Aug 2025 – Present",
     current: true,
     points: [
-      "Contributing to RetaSpect, a secure pan-India retail management system.",
-      "Working with multi-level authenticated access for retail operations.",
+      "Contributing to Hurema, an HR and payroll management system built with Laravel.",
+      "Contributing to RetaSpect, a secure pan-India retail system with multi-level authenticated access.",
     ],
-    tags: ["RetaSpect", "Authentication", "Retail"],
+    tags: ["Hurema", "RetaSpect", "Laravel"],
   },
   {
     role: "Full Stack Developer",
@@ -235,6 +267,17 @@ export const experiences = [
 ];
 
 export const education = [
+  {
+    title: "Master’s Degree",
+    school: "Lovely Professional University (LPU)",
+    period: "Pursuing",
+    achievements: [],
+  },
+  {
+    title: "Bachelor’s Degree",
+    school: "Indira Gandhi National Open University (IGNOU)",
+    achievements: [],
+  },
   {
     title: "Java Upskilling",
     school: "GeeksforGeeks",

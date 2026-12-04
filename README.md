@@ -28,7 +28,6 @@ portfolio/
 │   ├── assets/          # styles, images, resume
 │   ├── components/ui/   # shared Section and Reveal components
 │   ├── data/            # portfolio.js: all site content
-│   ├── hooks/           # useTheme (light / dark)
 │   ├── lib/
 │   ├── pages/           # Header, Footer, Home, Hero, About, Skills,
 │   │                    # Experience, Projects, Education, Contact, NotFound

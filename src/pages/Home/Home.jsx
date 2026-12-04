@@ -13,8 +13,8 @@ export default function Home() {
       <About />
       <Skills />
       <Experience />
-      <Projects />
       <Education />
+      <Projects />
       <Contact />
     </>
   );

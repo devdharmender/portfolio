@@ -1,36 +1,7 @@
-import { profile, services, yearsOfExperience } from "@/data/portfolio";
+import { profile, services, stats } from "@/data/portfolio";
 import { Reveal, Section } from "@/components/ui/section";
 import companyLogo from "@/assets/images/images.jpeg";
-
-const Key = ({ children }) => <span className="text-sky-300">{children}</span>;
-const Str = ({ children }) => <span className="text-emerald-300">&apos;{children}&apos;</span>;
-const Lit = ({ children }) => <span className="text-amber-300">{children}</span>;
-
-function CodeCard() {
-  return (
-    <div className="overflow-hidden rounded-2xl border border-slate-700/60 bg-[#0b1020] shadow-2xl">
-      <div className="flex items-center gap-2 border-b border-slate-700/60 px-4 py-3" aria-hidden="true">
-        <span className="h-3 w-3 rounded-full bg-red-400" />
-        <span className="h-3 w-3 rounded-full bg-amber-400" />
-        <span className="h-3 w-3 rounded-full bg-emerald-400" />
-        <span className="ml-2 font-mono text-xs text-slate-400">developer.js</span>
-      </div>
-      <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-7 text-slate-300">
-        <code>
-          <span className="text-pink-300">const</span> developer = {"{"}{"\n"}
-          {"  "}<Key>name</Key>: <Str>{profile.name}</Str>,{"\n"}
-          {"  "}<Key>role</Key>: <Str>{profile.role}</Str>,{"\n"}
-          {"  "}<Key>stack</Key>: [<Str>Laravel</Str>, <Str>PHP</Str>, <Str>MySQL</Str>],{"\n"}
-          {"  "}<Key>learning</Key>: <Str>Java</Str>,{"\n"}
-          {"  "}<Key>yearsOfExperience</Key>: <Lit>{yearsOfExperience}</Lit>,{"\n"}
-          {"  "}<Key>problemSolver</Key>: <Lit>true</Lit>,{"\n"}
-          {"  "}<Key>quickLearner</Key>: <Lit>true</Lit>,{"\n"}
-          {"};"}
-        </code>
-      </pre>
-    </div>
-  );
-}
+import portrait from "@/assets/images/portrait.jpg";
 
 export default function About() {
   return (
@@ -61,11 +32,29 @@ export default function About() {
           </div>
         </Reveal>
         <Reveal delay={0.1} className="min-w-0">
-          <CodeCard />
+          <div className="card mx-auto max-w-sm overflow-hidden">
+            <img
+              src={portrait}
+              alt={`Portrait of ${profile.name}`}
+              width={864}
+              height={1104}
+              loading="lazy"
+              className="aspect-[4/5] w-full object-cover object-top"
+            />
+          </div>
         </Reveal>
       </div>
 
-      <div className="mt-12 grid gap-5 md:grid-cols-3">
+      <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex flex-col-reverse justify-end bg-surface p-6">
+            <dt className="mt-1 text-sm text-muted">{stat.label}</dt>
+            <dd className="text-3xl font-extrabold tracking-tight">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-5 grid gap-5 md:grid-cols-3">
         {services.map(({ icon: Icon, title, text }, i) => (
           <Reveal key={title} delay={i * 0.08}>
             <article className="card card-hover h-full p-6">
